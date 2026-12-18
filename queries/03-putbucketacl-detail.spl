@@ -1,0 +1,4 @@
+index=botsv3 earliest=0 sourcetype="aws:cloudtrail"
+| search eventSource="s3.amazonaws.com" eventName="PutBucketAcl"
+| table _time userIdentity.arn userIdentity.principalId sourceIPAddress requestParameters.bucketName requestParameters errorCode
+| sort _time

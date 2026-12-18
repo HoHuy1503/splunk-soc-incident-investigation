@@ -1,0 +1,6 @@
+index=botsv3 earliest=0 sourcetype="aws:cloudtrail"
+("userIdentity.userName"="bstoll" OR "userIdentity.arn"="*bstoll*")
+| eval resource=coalesce('requestParameters.bucketName', 'requestParameters.roleName', 'requestParameters.userName', 'requestParameters.instanceId', "-")
+| eval result=if(isnull(errorCode), "Success", errorCode)
+| table eventTime eventSource eventName userIdentity.arn sourceIPAddress awsRegion resource requestID userAgent result errorMessage
+| sort eventTime

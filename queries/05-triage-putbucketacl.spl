@@ -1,0 +1,7 @@
+index=botsv3 earliest=0 sourcetype="aws:cloudtrail" eventSource="s3.amazonaws.com" eventName="PutBucketAcl"
+| eval acl_grantee_uri=mvjoin('requestParameters.AccessControlPolicy.AccessControlList.Grant{}.Grantee.URI', ", ")
+| eval acl_permissions=mvjoin('requestParameters.AccessControlPolicy.AccessControlList.Grant{}.Permission', ", ")
+| eval has_allusers=if(like(_raw, "%groups/global/AllUsers%"), "YES", "NO")
+| eval status=if(isnull(errorCode), "Success (no errorCode)", errorCode)
+| table eventTime userIdentity.arn userIdentity.principalId userIdentity.sessionContext.attributes.mfaAuthenticated sourceIPAddress awsRegion requestParameters.bucketName eventName requestID has_allusers acl_grantee_uri acl_permissions status errorMessage
+| sort eventTime

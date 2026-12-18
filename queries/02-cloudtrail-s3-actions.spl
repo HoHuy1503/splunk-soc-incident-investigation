@@ -1,0 +1,5 @@
+index=botsv3 earliest=0 sourcetype="aws:cloudtrail"
+| search eventSource="s3.amazonaws.com"
+| stats count min(_time) AS first_seen max(_time) AS last_seen BY eventName
+| convert ctime(first_seen) ctime(last_seen)
+| sort - count

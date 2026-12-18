@@ -1,0 +1,4 @@
+index=botsv3 earliest=0 sourcetype="aws:s3:accesslogs" "frothlywebcode"
+("REST.GET.OBJECT" OR "REST.PUT.OBJECT")
+| table _time _raw
+| sort _time

@@ -1,0 +1,4 @@
+index=botsv3 earliest=0 (sourcetype="aws:cloudtrail" OR sourcetype="aws:s3:accesslogs")
+("52.66.146.128" OR "35.182.246.222" OR "54.241.141.120")
+| table _time sourcetype _raw
+| sort _time

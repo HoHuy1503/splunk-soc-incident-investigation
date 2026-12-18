@@ -1,0 +1,54 @@
+| makeresults count=4
+| streamstats count AS test_id
+| eval eventSource="s3.amazonaws.com",
+    awsRegion="us-west-1",
+    eventTime=case(
+        test_id==1, "2018-08-20T15:00:01Z",
+        test_id==2, "2018-08-20T15:00:02Z",
+        test_id==3, "2018-08-20T15:00:03Z",
+        test_id==4, "2018-08-20T15:00:04Z"
+    ),
+    eventName=case(
+        test_id==1, "GetBucketAcl",
+        test_id==2, "PutBucketAcl",
+        test_id==3, "PutBucketAcl",
+        test_id==4, "PutBucketPolicy"
+    ),
+    "userIdentity.arn"=case(
+        test_id==1, "arn:aws:iam::622676721278:user/test_benign",
+        test_id==2, "arn:aws:iam::622676721278:user/test_denied",
+        test_id==3, null(),
+        test_id==4, "arn:aws:iam::622676721278:user/test_policy"
+    ),
+    sourceIPAddress=case(
+        test_id==3, null(),
+        true(), "203.0.113.10"
+    ),
+    "requestParameters.bucketName"=case(
+        test_id==3, null(),
+        true(), "synthetic-test-bucket"
+    ),
+    requestID="SYNTHETIC-TEST-00".test_id,
+    "userIdentity.sessionContext.attributes.mfaAuthenticated"=if(test_id==3, null(), "false"),
+    errorCode=if(test_id==2, "AccessDenied", null()),
+    _raw=case(
+        test_id==2, "{\"eventName\":\"PutBucketAcl\",\"errorCode\":\"AccessDenied\",\"URI\":\"http://acs.amazonaws.com/groups/global/AllUsers\"}",
+        test_id==4, "{\"eventName\":\"PutBucketPolicy\",\"bucketPolicy\":{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\"}]}}",
+        true(), "{\"eventName\":\"".eventName."\"}"
+    )
+| where eventSource="s3.amazonaws.com" AND eventName IN ("PutBucketAcl", "PutBucketPolicy", "DeleteBucketPolicy", "PutObjectAcl", "PutBucketPublicAccessBlock", "DeleteBucketPublicAccessBlock")
+| eval time_utc=coalesce(eventTime, strftime(_time, "%Y-%m-%dT%H:%M:%SZ"))
+| eval actor=coalesce('userIdentity.arn', 'userIdentity.userName', 'userIdentity.principalId', "MISSING_ACTOR")
+| eval bucket=coalesce('requestParameters.bucketName', "MISSING_BUCKET")
+| eval source_ip=coalesce(sourceIPAddress, "MISSING_IP")
+| eval mfa=coalesce('userIdentity.sessionContext.attributes.mfaAuthenticated', "UNKNOWN")
+| eval public_grant=if(match(_raw, "(?i)groups/global/AllUsers|groups/global/AuthenticatedUsers|public-read|public-read-write|\"Principal\"\s*:\s*\"\*\""), "YES", "NO")
+| eval outcome=if(isnotnull(errorCode) AND errorCode!="", "FAILED: ".errorCode, "SUCCESS")
+| eval review_signal=case(
+    isnotnull(errorCode) AND errorCode!="", "Review - Failed permission change attempt",
+    bucket=="MISSING_BUCKET" OR actor=="MISSING_ACTOR", "Review - Incomplete telemetry (missing key field)",
+    public_grant=="YES", "High Priority Review - Public grant detected",
+    true(), "Standard Review - S3 permission modified"
+)
+| table test_id time_utc actor source_ip awsRegion bucket eventName requestID mfa public_grant outcome review_signal
+| sort test_id

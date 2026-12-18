@@ -1,0 +1,17 @@
+index=botsv3 earliest=0 sourcetype="aws:cloudtrail" eventSource="s3.amazonaws.com"
+eventName IN ("PutBucketAcl", "PutBucketPolicy", "DeleteBucketPolicy", "PutObjectAcl", "PutBucketPublicAccessBlock", "DeleteBucketPublicAccessBlock")
+| eval time_utc=coalesce(eventTime, strftime(_time, "%Y-%m-%dT%H:%M:%SZ"))
+| eval actor=coalesce('userIdentity.arn', 'userIdentity.userName', 'userIdentity.principalId', "MISSING_ACTOR")
+| eval bucket=coalesce('requestParameters.bucketName', "MISSING_BUCKET")
+| eval source_ip=coalesce(sourceIPAddress, "MISSING_IP")
+| eval mfa=coalesce('userIdentity.sessionContext.attributes.mfaAuthenticated', "UNKNOWN")
+| eval public_grant=if(match(_raw, "(?i)groups/global/AllUsers|groups/global/AuthenticatedUsers|public-read|public-read-write|\"Principal\"\s*:\s*\"\*\""), "YES", "NO")
+| eval outcome=if(isnotnull(errorCode) AND errorCode!="", "FAILED: ".errorCode, "SUCCESS")
+| eval review_signal=case(
+    isnotnull(errorCode) AND errorCode!="", "Review - Failed permission change attempt",
+    bucket=="MISSING_BUCKET" OR actor=="MISSING_ACTOR", "Review - Incomplete telemetry (missing key field)",
+    public_grant=="YES", "High Priority Review - Public grant detected",
+    true(), "Standard Review - S3 permission modified"
+)
+| table time_utc actor source_ip awsRegion bucket eventName requestID mfa public_grant outcome review_signal
+| sort time_utc

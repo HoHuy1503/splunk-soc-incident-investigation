@@ -1,0 +1,3 @@
+"time_utc",actor,"source_ip",awsRegion,bucket,eventName,requestID,mfa,"public_grant",outcome,"review_signal"
+"2018-08-20T13:01:46Z","arn:aws:iam::622676721278:user/bstoll","107.77.212.175","us-west-1",frothlywebcode,PutBucketAcl,487488D003569438,false,YES,SUCCESS,"High Priority Review - Public grant detected"
+"2018-08-20T13:57:54Z","arn:aws:iam::622676721278:user/bstoll","107.77.212.175","us-west-1",frothlywebcode,PutBucketAcl,6A18BDBBC85C6E81,false,NO,SUCCESS,"Standard Review - S3 permission modified"

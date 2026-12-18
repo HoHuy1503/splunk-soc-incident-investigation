@@ -1,0 +1,4 @@
+"test_id","time_utc",actor,"source_ip",awsRegion,bucket,eventName,requestID,mfa,"public_grant",outcome,"review_signal"
+2,"2018-08-20T15:00:02Z","arn:aws:iam::622676721278:user/test_denied","203.0.113.10","us-west-1","synthetic-test-bucket",PutBucketAcl,"SYNTHETIC-TEST-002",false,YES,"FAILED: AccessDenied","Review - Failed permission change attempt"
+3,"2018-08-20T15:00:03Z","MISSING_ACTOR","MISSING_IP","us-west-1","MISSING_BUCKET",PutBucketAcl,"SYNTHETIC-TEST-003",UNKNOWN,NO,SUCCESS,"Review - Incomplete telemetry (missing key field)"
+4,"2018-08-20T15:00:04Z","arn:aws:iam::622676721278:user/test_policy","203.0.113.10","us-west-1","synthetic-test-bucket",PutBucketPolicy,"SYNTHETIC-TEST-004",false,YES,SUCCESS,"High Priority Review - Public grant detected"

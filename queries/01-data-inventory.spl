@@ -1,0 +1,4 @@
+index=botsv3 earliest=0
+(sourcetype="aws:cloudtrail" OR sourcetype="aws:s3:accesslogs")
+| stats count min(_time) AS first_seen max(_time) AS last_seen BY sourcetype
+| convert ctime(first_seen) ctime(last_seen)

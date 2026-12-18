@@ -1,0 +1,11 @@
+# Không đẩy gói dữ liệu BOTS v3 (~335 MB) lên GitHub; dẫn link nguồn chính thức trong README
+botsv3_data_set.tgz
+*.tgz
+*.tar.gz
+
+# File tạm hệ điều hành và editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log

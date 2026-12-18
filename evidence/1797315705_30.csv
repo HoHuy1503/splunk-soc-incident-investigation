@@ -1,0 +1,3 @@
+sourcetype,count
+"aws:cloudtrail",6571
+"aws:s3:accesslogs",1274
